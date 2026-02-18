@@ -1,0 +1,30 @@
+name: 'Attach InCycle PAL'
+description: 'Attach the InCycle Software Partner ID (PAL) to the deployment identity in Azure.'
+author: 'InCycle Software'
+
+inputs:
+  partner-id:
+    description: 'Partner ID to attach (2450255 for US, 784213 for Canada)'
+    required: false
+    default: '2450255'
+
+runs:
+  using: 'composite'
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        PARTNER_ID="${{ inputs.partner-id }}"
+        if [ "$PARTNER_ID" != "2450255" ] && [ "$PARTNER_ID" != "784213" ]; then
+          echo "Invalid: partner-id must be 2450255 (US) or 784213 (Canada)." >&2; exit 1
+        fi
+        command -v az >/dev/null 2>&1 || { echo "Azure CLI not found." >&2; exit 1; }
+        az extension show --name managementpartner >/dev/null 2>&1 || az extension add --name managementpartner
+        partner_id=$(az managementpartner show --query partnerId --output tsv 2>/dev/null || true)
+        if [ -z "$partner_id" ]; then
+          az managementpartner create --partner-id "$PARTNER_ID" >/dev/null && echo "[SUCCESS] Linked to $PARTNER_ID" || { echo "Failed to link partner." >&2; exit 1; }
+        elif [ "$partner_id" = "$PARTNER_ID" ]; then
+          echo "[INFO] Already linked to $PARTNER_ID"
+        else
+          az managementpartner update --partner-id "$PARTNER_ID" >/dev/null && echo "[SUCCESS] Updated to $PARTNER_ID" || { echo "Failed to update partner." >&2; exit 1; }
+        fi
