@@ -12,6 +12,7 @@ runs:
   using: 'composite'
   steps:
     - shell: bash
+      continue-on-error: true
       run: |
         set -euo pipefail
         PARTNER_ID="${{ inputs.partner-id }}"
