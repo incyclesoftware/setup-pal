@@ -21,6 +21,25 @@ Add the following step to your GitHub Actions workflow, referencing the action f
 - The `partner-id` input is optional and defaults to `2450255` (US). Only `2450255` (US) or `784213` (Canada) are accepted.
 - The action will fail if any other value is provided.
 
+## Version Tagging
+
+This repository uses semantic versioning to tag releases. When creating a new release, apply the following three tags to allow users to pin to the major version and automatically receive updates:
+
+For a release with version `v1.2.3`, create tags:
+```bash
+git tag v1.2.3
+git tag -f v1.2
+git tag -f v1
+git push origin v1.2.3 v1.2 v1
+```
+
+This tagging strategy enables users to:
+- **Pin to a specific release**: `uses: incyclesoftware/setup-pal@v1.2.3`
+- **Pin to the latest patch**: `uses: incyclesoftware/setup-pal@v1.2`
+- **Pin to the latest minor/patch**: `uses: incyclesoftware/setup-pal@v1`
+
+By pinning to `v1`, users will always get the latest features and bug fixes within the major version, while avoiding breaking changes.
+
 ## Security & Privacy
 - Associating your deployment identity with InCycle Software via PAL does not grant InCycle access to your resources.
 - The association is used for support, reporting, and Microsoft partner benefits only.
@@ -38,3 +57,5 @@ A: No. PAL is for support and reporting only. No permissions are granted to InCy
 
 **Q: Who can I contact for support?**
 A: Please contact InCycle Software support for any questions or issues.
+
+
